@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore"
 )
@@ -56,6 +57,17 @@ func (r *BlobStorageApprovedDocumentsRepository) Get(
 	document model.FileLocation,
 ) ([]byte, error) {
 	blobName := document.Path()
+	
+	if os.Getenv("USE_LOCAL_STORAGE") == "true" {
+		basePath := os.Getenv("LOCAL_STORAGE_PATH")
+		if basePath == "" {
+			basePath = "./storage"
+		}
+		fullPath := filepath.Join(basePath, blobName)
+		fmt.Printf("Fetching from local storage: %s\n", fullPath)
+		return os.ReadFile(fullPath)
+	}
+
 	fmt.Println("Attempting to fetch from container:", r.containerName, "blob:", blobName)
 
 	// Print connection string details (without sensitive info)
@@ -99,6 +111,23 @@ func (r *BlobStorageApprovedDocumentsRepository) Get(
 }
 
 func (r *BlobStorageApprovedDocumentsRepository) Store(ctx context.Context, filePath string, content []byte) error {
+	if os.Getenv("USE_LOCAL_STORAGE") == "true" {
+		basePath := os.Getenv("LOCAL_STORAGE_PATH")
+		if basePath == "" {
+			basePath = "./storage"
+		}
+		fullPath := filepath.Join(basePath, filePath)
+		dir := filepath.Dir(fullPath)
+		if err := os.MkdirAll(dir, 0755); err != nil {
+			return fmt.Errorf("failed to create directory: %w", err)
+		}
+		if err := os.WriteFile(fullPath, content, 0644); err != nil {
+			return fmt.Errorf("failed to write file: %w", err)
+		}
+		fmt.Printf("Saved file locally: %s\n", fullPath)
+		return nil
+	}
+
 	fmt.Printf("Uploading to container: %s, blob: %s (%d bytes)\n", r.containerName, filePath, len(content))
 	
 	// Upload the blob

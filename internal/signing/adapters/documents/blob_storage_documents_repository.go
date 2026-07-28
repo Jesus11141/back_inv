@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore"
 )
@@ -43,8 +44,18 @@ func (r *BlobStorageDocumentsRepository) Get(
 	ctx context.Context,
 	document model.FileLocation,
 ) ([]byte, error) {
-	// Use fixed container name and path as blob name
 	path := document.Path()
+	
+	if os.Getenv("USE_LOCAL_STORAGE") == "true" {
+		basePath := os.Getenv("LOCAL_STORAGE_PATH")
+		if basePath == "" {
+			basePath = "./storage"
+		}
+		fullPath := filepath.Join(basePath, path)
+		fmt.Printf("Fetching from local storage: %s\n", fullPath)
+		return os.ReadFile(fullPath)
+	}
+
 	containerName := os.Getenv("AZURE_STORAGE_CONTAINER")
 	if containerName == "" {
 		containerName = "myfacturas1"

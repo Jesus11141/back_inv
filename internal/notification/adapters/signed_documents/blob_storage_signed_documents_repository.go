@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore"
 )
@@ -56,6 +57,16 @@ func (r BlobStorageSignedDocumentsRepository) Get(
 	ctx context.Context,
 	path string,
 ) ([]byte, error) {
+	if os.Getenv("USE_LOCAL_STORAGE") == "true" {
+		basePath := os.Getenv("LOCAL_STORAGE_PATH")
+		if basePath == "" {
+			basePath = "./storage"
+		}
+		fullPath := filepath.Join(basePath, path)
+		fmt.Printf("Fetching signed document from local storage: %s\n", fullPath)
+		return os.ReadFile(fullPath)
+	}
+
 	fmt.Println("Attempting to fetch from container:", r.containerName, "blob:", path)
 
 	fmt.Println("Using client with endpoint:", r.azureClient.Client.URL())

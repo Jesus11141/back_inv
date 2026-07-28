@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<factura id="comprobante" version="1.1.0">
+  <infoTributaria>
+    <ambiente>1</ambiente>
+    <tipoEmision>1</tipoEmision>
+    <razonSocial>Mi Empresa</razonSocial>
+    <nombreComercial>Mi Empresa</nombreComercial>
+    <ruc>1722345053001</ruc>
+    <claveAcceso>0602202601172234505300110010010000001324720882018</claveAcceso>
+    <codDoc>01</codDoc>
+    <estab>001</estab>
+    <ptoEmi>001</ptoEmi>
+    <secuencial>000000132</secuencial>
+    <dirMatriz>Av Principal 123, Quito, Ecuador</dirMatriz>
+  </infoTributaria>
+  <infoFactura>
+    <fechaEmision>06/02/2026</fechaEmision>
+    <dirEstablecimiento>Av Principal 123, Quito, Ecuador</dirEstablecimiento>
+    <obligadoContabilidad>NO</obligadoContabilidad>
+    <tipoIdentificacionComprador>05</tipoIdentificacionComprador>
+    <razonSocialComprador>Raul Hidalgo</razonSocialComprador>
+    <identificacionComprador>1105073538</identificacionComprador>
+    <totalSinImpuestos>13.00</totalSinImpuestos>
+    <totalDescuento>0.00</totalDescuento>
+    <totalConImpuestos>
+      <totalImpuesto>
+        <codigo>2</codigo>
+        <codigoPorcentaje>4</codigoPorcentaje>
+        <baseImponible>13.00</baseImponible>
+        <valor>1.95</valor>
+      </totalImpuesto>
+    </totalConImpuestos>
+    <propina>0.00</propina>
+    <importeTotal>14.95</importeTotal>
+    <moneda>DOLAR</moneda>
+    <pagos>
+      <pago>
+        <formaPago>01</formaPago>
+        <total>14.95</total>
+      </pago>
+    </pagos>
+  </infoFactura>
+  <detalles>
+    <detalle>
+      <codigoPrincipal>52ae58a1-2577-42b0-b016-b</codigoPrincipal>
+      <codigoAuxiliar>52ae58a1-2577-42b0-b016-b</codigoAuxiliar>
+      <descripcion>display p20 lite </descripcion>
+      <cantidad>1.00</cantidad>
+      <precioUnitario>13.00</precioUnitario>
+      <descuento>0.00</descuento>
+      <precioTotalSinImpuesto>13.00</precioTotalSinImpuesto>
+      <impuestos>
+        <impuesto>
+          <codigo>2</codigo>
+          <codigoPorcentaje>4</codigoPorcentaje>
+          <tarifa>15.00</tarifa>
+          <baseImponible>13.00</baseImponible>
+          <valor>1.95</valor>
+        </impuesto>
+      </impuestos>
+    </detalle>
+  </detalles>
+  <infoAdicional>
+    <campoAdicional nombre="GENERADO_POR">Sistema POS</campoAdicional>
+    <campoAdicional nombre="METODO_PAGO">EFECTIVO</campoAdicional>
+  </infoAdicional>
+</factura>

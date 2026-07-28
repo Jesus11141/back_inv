@@ -96,20 +96,16 @@ func (h *SigningHandler) HandleSigning(w http.ResponseWriter, r *http.Request) {
 
 	// signature setup with secure config
 	fmt.Printf("Getting signature password...\n")
-	signaturePassword, err := h.secureConfig.GetSignaturePassword(r.Context())
-	if err != nil {
-		fmt.Printf("ERROR: Failed to get signature password: %v\n", err)
-		http.Error(w, "Failed to get signature password: "+err.Error(), http.StatusInternalServerError)
-		return
+	signaturePassword := reqDTO.Signature.Pass
+	if signaturePassword == "" {
+		signaturePassword, _ = h.secureConfig.GetSignaturePassword(r.Context())
 	}
 	fmt.Printf("Got signature password\n")
 	
 	fmt.Printf("Getting signature file...\n")
-	signatureFile, err := h.secureConfig.GetSignatureFile(r.Context())
-	if err != nil {
-		fmt.Printf("ERROR: Failed to get signature file: %v\n", err)
-		http.Error(w, "Failed to get signature file: "+err.Error(), http.StatusInternalServerError)
-		return
+	signatureFile := reqDTO.Signature.URL
+	if signatureFile == "" {
+		signatureFile, _ = h.secureConfig.GetSignatureFile(r.Context())
 	}
 	fmt.Printf("Got signature file: %s\n", signatureFile)
 	

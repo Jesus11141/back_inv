@@ -135,12 +135,12 @@ func main() {
 		}
 	})))
 
-	// Legacy routes - Facturación electrónica (Protected)
-	mux.Handle("/v1/signing", middleware.AuthMiddleware(http.HandlerFunc(signingHandler.HandleSigning)))
-	mux.Handle("/v1/subscription", middleware.AuthMiddleware(http.HandlerFunc(subscriptionHandler.CreateSubscription)))
-	mux.Handle("/v1/builder/invoice", middleware.AuthMiddleware(http.HandlerFunc(invoiceHandler.GenerateInvoice)))
-	mux.Handle("/v1/notifier/government", middleware.AuthMiddleware(http.HandlerFunc(notificationHandler.HandleGovernmentNotification)))
-	mux.Handle("/v1/notifier/client", middleware.AuthMiddleware(http.HandlerFunc(clientNotificationHandler.NotifyClient)))
+	// Legacy routes - Facturación electrónica (Internal microservice)
+	mux.Handle("/v1/signing", http.HandlerFunc(signingHandler.HandleSigning))
+	mux.Handle("/v1/subscription", http.HandlerFunc(subscriptionHandler.CreateSubscription))
+	mux.Handle("/v1/builder/invoice", http.HandlerFunc(invoiceHandler.GenerateInvoice))
+	mux.Handle("/v1/notifier/government", http.HandlerFunc(notificationHandler.HandleGovernmentNotification))
+	mux.Handle("/v1/notifier/client", http.HandlerFunc(clientNotificationHandler.NotifyClient))
 	// Internal route for automatic client notification (no auth required for internal calls)
 	mux.HandleFunc("/internal/notifier/client", clientNotificationHandler.NotifyClient)
 	mux.Handle("/v1/clientes", middleware.AuthMiddleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

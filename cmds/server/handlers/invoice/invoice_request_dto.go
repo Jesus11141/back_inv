@@ -32,6 +32,8 @@ type GenerateInvoiceRequestDTO struct {
 // Represents: punto de venta con informacion fisica de quien y como realizo la venta
 type PointOfSaleInfoDTO struct {
 	CompanyID      string `json:"company_id" validate:"required"`       // identificador de la franquicia - NOT NULL
+	CompanyName    string `json:"company_name"`
+	CompanyAddress string `json:"company_address"`
 	BranchOfficeID string `json:"branch_office_id" validate:"required"` // identificador del restaurante - NOT NULL
 	PointOfSaleID  string `json:"point_of_sale_id" validate:"required"` // identificador de caja - NOT NULL
 }

@@ -354,7 +354,14 @@ func executeOpenSSLWithLegacy(p12Path, password string, args ...string) ([]byte,
 		return nil, fmt.Errorf("no openssl subcommand provided")
 	}
 
-	cmd := exec.Command("openssl", allArgs...)
+	opensslPath := "openssl"
+	if _, err := exec.LookPath(opensslPath); err != nil {
+		if _, err := os.Stat("C:\\Program Files\\Git\\usr\\bin\\openssl.exe"); err == nil {
+			opensslPath = "C:\\Program Files\\Git\\usr\\bin\\openssl.exe"
+		}
+	}
+
+	cmd := exec.Command(opensslPath, allArgs...)
 	cmd.Stdin = bytes.NewReader([]byte(password))
 
 	var stdout, stderr bytes.Buffer
@@ -362,7 +369,21 @@ func executeOpenSSLWithLegacy(p12Path, password string, args ...string) ([]byte,
 	cmd.Stderr = &stderr
 
 	if err := cmd.Run(); err != nil {
-		return nil, fmt.Errorf("openssl command failed: %v | stderr: %s", err, stderr.String())
+		// Try again with -legacy flag for older algorithms (like RC2-40-CBC in Ecuador signatures)
+		legacyArgs := append(allArgs, "-legacy")
+		
+		cmdLegacy := exec.Command(opensslPath, legacyArgs...)
+		cmdLegacy.Stdin = bytes.NewReader([]byte(password))
+		
+		var stdoutLegacy, stderrLegacy bytes.Buffer
+		cmdLegacy.Stdout = &stdoutLegacy
+		cmdLegacy.Stderr = &stderrLegacy
+		
+		if errLegacy := cmdLegacy.Run(); errLegacy != nil {
+			return nil, fmt.Errorf("openssl command failed (normal and legacy): %v | normal stderr: %s | legacy stderr: %s", errLegacy, stderr.String(), stderrLegacy.String())
+		}
+		
+		return stdoutLegacy.Bytes(), nil
 	}
 
 	return stdout.Bytes(), nil

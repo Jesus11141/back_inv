@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<factura id="comprobante" version="1.1.0">
+  <infoTributaria>
+    <ambiente>1</ambiente>
+    <tipoEmision>1</tipoEmision>
+    <razonSocial>Mi Empresa</razonSocial>
+    <nombreComercial>Mi Empresa</nombreComercial>
+    <ruc>1722345053001</ruc>
+    <claveAcceso>2507202601172234505300110010010000001336638849617</claveAcceso>
+    <codDoc>01</codDoc>
+    <estab>001</estab>
+    <ptoEmi>001</ptoEmi>
+    <secuencial>000000133</secuencial>
+    <dirMatriz>Av Principal 123, Quito, Ecuador</dirMatriz>
+  </infoTributaria>
+  <infoFactura>
+    <fechaEmision>25/07/2026</fechaEmision>
+    <dirEstablecimiento>Av Principal 123, Quito, Ecuador</dirEstablecimiento>
+    <obligadoContabilidad>NO</obligadoContabilidad>
+    <tipoIdentificacionComprador>05</tipoIdentificacionComprador>
+    <razonSocialComprador>raul hidalgo</razonSocialComprador>
+    <identificacionComprador>1105073538</identificacionComprador>
+    <totalSinImpuestos>0.40</totalSinImpuestos>
+    <totalDescuento>0.00</totalDescuento>
+    <totalConImpuestos>
+      <totalImpuesto>
+        <codigo>2</codigo>
+        <codigoPorcentaje>4</codigoPorcentaje>
+        <baseImponible>0.40</baseImponible>
+        <valor>0.06</valor>
+      </totalImpuesto>
+    </totalConImpuestos>
+    <propina>0.00</propina>
+    <importeTotal>0.46</importeTotal>
+    <moneda>DOLAR</moneda>
+    <pagos>
+      <pago>
+        <formaPago>01</formaPago>
+        <total>0.46</total>
+      </pago>
+    </pagos>
+  </infoFactura>
+  <detalles>
+    <detalle>
+      <codigoPrincipal>001</codigoPrincipal>
+      <codigoAuxiliar>001</codigoAuxiliar>
+      <descripcion>vaso</descripcion>
+      <cantidad>1.00</cantidad>
+      <precioUnitario>0.40</precioUnitario>
+      <descuento>0.00</descuento>
+      <precioTotalSinImpuesto>0.40</precioTotalSinImpuesto>
+      <impuestos>
+        <impuesto>
+          <codigo>2</codigo>
+          <codigoPorcentaje>4</codigoPorcentaje>
+          <tarifa>15.00</tarifa>
+          <baseImponible>0.40</baseImponible>
+          <valor>0.06</valor>
+        </impuesto>
+      </impuestos>
+    </detalle>
+  </detalles>
+<ds:Signature xmlns:ds="http://www.w3.org/2000/09/xmldsig#" Id="xmldsig-fd05e2da-182e-7aa6-69dc-a21eb917c14d"><ds:SignedInfo><ds:CanonicalizationMethod Algorithm="http://www.w3.org/TR/2001/REC-xml-c14n-20010315"></ds:CanonicalizationMethod><ds:SignatureMethod Algorithm="http://www.w3.org/2001/04/xmldsig-more#rsa-sha256"></ds:SignatureMethod><ds:Reference Id="xmldsig-fd05e2da-182e-7aa6-69dc-a21eb917c14d-ref0" URI="#comprobante"><ds:Transforms><ds:Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enveloped-signature"></ds:Transform></ds:Transforms><ds:DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"></ds:DigestMethod><ds:DigestValue>yBbx6LqwtQXj0xxphfo1PDED+xkrGU3KAzRBl9tR5bk=</ds:DigestValue></ds:Reference><ds:Reference Type="http://uri.etsi.org/01903#SignedProperties" URI="#xmldsig-fd05e2da-182e-7aa6-69dc-a21eb917c14d-signedprops"><ds:DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"></ds:DigestMethod><ds:DigestValue>z9dFPvwrg6WXKCzvINtIjs8oBDuMzdu1JhdkIaW3awo=</ds:DigestValue></ds:Reference></ds:SignedInfo><ds:SignatureValue Id="xmldsig-fd05e2da-182e-7aa6-69dc-a21eb917c14d-sigvalue">OOx+wnkCF4DfRy5IO4jT3n96hm+g8ZeTijjs2zmjFAYDtvYPl6SsWcoV17ZSS8G70T4DozkdN6RacfZoYrHKY5bvO5/pZ2gn/FFmR6gXiySBjJIVm3Vsj5eDiGLgx3+zZ2dNABeytdiq5o2IlGo1JSMMzrXGaLlDWIIVWBeQh+jxoXaPMH9m8Xdc/r6JB3oZ8MP+FFicPeTXbllSVK6lKl0kHLoxB10VTgQon3UmPxLeg+GN9Nr9I6D9EdCpLWavD3E+oPWSXBUYtBb+O5jCwR3cG2orVtEh+AdxnIp/iYYYA8cTS9ucZ6RxdCZdT3owJiU5UR3zeptX8fUFONbg2w==</ds:SignatureValue><ds:KeyInfo><ds:X509Data><ds:X509Certificate>MIIKsDCCCJigAwIBAgIIJEZnP7cYZcUwDQYJKoZIhvcNAQELBQAwgZkxCzAJBgNVBAYTAkVDMR0wGwYDVQQKDBRTRUNVUklUWSBEQVRBIFMuQS4gMjEwMC4GA1UECwwnRU5USURBRCBERSBDRVJUSUZJQ0FDSU9OIERFIElORk9STUFDSU9OMTkwNwYDVQQDDDBBVVRPUklEQUQgREUgQ0VSVElGSUNBQ0lPTiBTVUJDQS0yIFNFQ1VSSVRZIERBVEEwHhcNMjUwODI2MDAwOTQ0WhcNMjYwODI2MDAwOTQ0WjCBpDEiMCAGA1UEAwwZQUxZWk9OIERBWUFOQSBFR0FTIE1PUkVOTzEgMB4GA1UEBRMXMTcyMjM0NTA1My0yNTA4MjUxOTE5MzUxMDAuBgNVBAsMJ0VOVElEQUQgREUgQ0VSVElGSUNBQ0lPTiBERSBJTkZPUk1BQ0lPTjEdMBsGA1UECgwUU0VDVVJJVFkgREFUQSBTLkEuIDIxCzAJBgNVBAYTAkVDMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuRKQUxvljoMVTy0Q1GoPWijEf49L1xwZazVWVtiU1aPtDwNyLyKzTge2B8temXON8ECEgt3TtyAdaZiepWTFC8Rni15KIztiKPor8NzCduIMYRH+GASojDV7Iz/DOIuCYEpct73n4D6YtlFPVqQyiMDW45zqNthxSzYdS0i+pUnWxmcsmIKoYwgPPzX6+39GqbelDV8UW44YKSJB3DbjTo/DY0Q1B9hAYBic+auS8b6lklvUBzP8jn9dry+U1Gx0PKunlu+LLybbT0sN1LoN6BEFZhV+O0DJ7zij/7XGSiyUchWTgp2H+amImmKTJ9Gz+zLsEJn5ShiYGN3Av75yLQIDAQABo4IF7TCCBekwDAYDVR0TAQH/BAIwADAfBgNVHSMEGDAWgBSMusoRV3glgB1rCktVv42uYt29jzBZBggrBgEFBQcBAQRNMEswSQYIKwYBBQUHMAGGPWh0dHA6Ly9vY3NwZ3cuc2VjdXJpdHlkYXRhLm5ldC5lYy9lamJjYS9wdWJsaWN3ZWIvc3RhdHVzL29jc3AwIwYDVR0RBBwwGoEYYWx5em9uZWdhczIwMDNAZ21haWwuY29tMIIBBgYDVR0gBIH+MIH7MFoGCisGAQQBgqZyAgcwTDBKBggrBgEFBQcCAjA+HjwAQwBlAHIAdABpAGYAaQBjAGEAZABvACAAZABlACAAUABlAHIAcwBvAG4AYQAgAE4AYQB0AHUAcgBhAGwwgZwGCisGAQQBgqZyAgEwgY0wgYoGCCsGAQUFBwIBFn5odHRwczovL3d3dy5zZWN1cml0eWRhdGEubmV0LmVjL3dwLWNvbnRlbnQvZG93bmxvYWRzL05vcm1hdGl2YXMvUF9kZV9DZXJ0aWZpY2Fkb3MvUG9saXRpY2FzIGRlIENlcnRpZmljYWRvIFBlcnNvbmEgTmF0dXJhbC5wZGYwHQYDVR0lBBYwFAYIKwYBBQUHAwIGCCsGAQUFBwMEMIICDwYDVR0fBIICBjCCAgIwgd6gOqA4hjZodHRwOi8vY3JsMS5zZWN1cml0eWRhdGEubmV0LmVjL3N1YmNhMmNybDEvY3JsZmlsZS5jcmyigZ+kgZwwgZkxOTA3BgNVBAMMMEFVVE9SSURBRCBERSBDRVJUSUZJQ0FDSU9OIFNVQkNBLTIgU0VDVVJJVFkgREFUQTEwMC4GA1UECwwnRU5USURBRCBERSBDRVJUSUZJQ0FDSU9OIERFIElORk9STUFDSU9OMR0wGwYDVQQKDBRTRUNVUklUWSBEQVRBIFMuQS4gMjELMAkGA1UEBhMCRUMwPKA6oDiGNmh0dHA6Ly9jcmwyLnNlY3VyaXR5ZGF0YS5uZXQuZWMvc3ViY2EyY3JsMi9jcmxmaWxlLmNybDCB4KCB3aCB2oaB12h0dHBzOi8vcG9ydGFsLW9wZXJhZG9yMi5zZWN1cml0eWRhdGEubmV0LmVjL2VqYmNhL3B1YmxpY3dlYi93ZWJkaXN0L2NlcnRkaXN0P2NtZD1jcmwmaXNzdWVyPUNOPUFVVE9SSURBRCBERSBDRVJUSUZJQ0FDSU9OIFNVQkNBLTIgU0VDVVJJVFkgREFUQSxPVT1FTlRJREFEIERFIENFUlRJRklDQUNJT04gREUgSU5GT1JNQUNJT04sTz1TRUNVUklUWSBEQVRBIFMuQS4gMixDPUVDMB0GA1UdDgQWBBRDoZMO/LpJJwhnY9mrTNdEnoGJdDArBgNVHRAEJDAigA8yMDI1MDgyNjAwMDk0NFqBDzIwMjYwODI2MDAwOTQ0WjALBgNVHQ8EBAMCBeAwGgYKKwYBBAGCpnIDAQQMDAoxNzIyMzQ1MDUzMCAGCisGAQQBgqZyAwkEEgwQQ0VOVFJPIEhJU1RPUklDTzARBgorBgEEAYKmcgMiBAMMAS4wMwYKKwYBBAGCpnIDBwQlDCNNRUxDSE9SIERFIEFZTUVSSUNIIFM0IDI0MiBZIEFHT1lBTjAdBgorBgEEAYKmcgMCBA8MDUFMWVpPTiBEQVlBTkEwHwYKKwYBBAGCpnIDIAQRDA8wMTQwMDEwMDAwMDQyODgwEQYKKwYBBAGCpnIDIwQDDAEuMBMGCisGAQQBgqZyAyEEBQwDUEZYMBcGCisGAQQBgqZyAwwECQwHRUNVQURPUjAUBgorBgEEAYKmcgMDBAYMBEVHQVMwIAYKKwYBBAGCpnIDHgQSDBBCQUNIIEVOIENJRU5DSUFTMB0GCisGAQQBgqZyAwsEDwwNMTcyMjM0NTA1MzAwMTARBgorBgEEAYKmcgMdBAMMAS4wFgYKKwYBBAGCpnIDBAQIDAZNT1JFTk8wGgYKKwYBBAGCpnIDCAQMDAowOTgzMDgxOTMwMA0GCSqGSIb3DQEBCwUAA4ICAQAUY/kdDL3u6XZi9gSQVDkwk2fIiTc2do8swjhohj/Acg1cOcZgUVeL5aC+FMsvKLZFgCQ7AN0/O04A5Qwp040pZl/DU23goVBYPZBEMHVmcOu1v8sK4C0CK2q/ORQhOs9r3JBkW1zf9yweIG2aHynzKZ0wb8Aog1Pa+wi42wZtQOrBkZqG6HTkGnac9pxqB8BBM8M/A3XMG3OaQC6GYwxzopzK6l5wKL84JjpjZ/AEuganBMgHkMKQAIKr4Zi8XwPYXUyVPG4sb6BqSlUAWwXOetIaFuM6owdG6xwlWdYWBVTMWxaBCgFthNWYDEymsIX7ENK0hAqLy6QzUn3krKvtbi40nKk+g2pwUEP6fvvRYJjc8SBtTInAFBT/kMIY1jH9aQoVKFbt5llNNtXYUWfp8BbCIEQ0s0HulQ36hqC6uA+D1OMhOSYafNADWM4Qs5BuAGDbKIEINmZSMX352P0lgHQTAoYvX0ijcVuva6QKuPRJbaHfEp5m7jqYGc8j5gzCJlb7AlT4deI4MqnyNX0XCxwVxbelKs3zDzqBy3XguRZQEKrvgygjjIXALOdWbJgxe0eRmZ7JmpQGLXnfh9YCvT/5AfejcAwZApy85yxJrF0tIKlIYudhauncIIVCTLGBSL/P9vmLhnnCB5f/TzEJSmwqGdxPZJgF9J0yspFTYg==</ds:X509Certificate></ds:X509Data></ds:KeyInfo><ds:Object Id="object-xmldsig-fd05e2da-182e-7aa6-69dc-a21eb917c14d"><xades:QualifyingProperties xmlns:xades="http://uri.etsi.org/01903/v1.3.2#" Target="#xmldsig-fd05e2da-182e-7aa6-69dc-a21eb917c14d"><xades:SignedProperties Id="xmldsig-fd05e2da-182e-7aa6-69dc-a21eb917c14d-signedprops"><xades:SignedSignatureProperties><xades:SigningTime>2026-07-26T23:37:25.771-05:00</xades:SigningTime><xades:SigningCertificate><xades:Cert><xades:CertDigest><ds:DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"></ds:DigestMethod><ds:DigestValue>we6bN123gzESRUsAwUClm+AB3DwtqloNBCcBLTJFDn4=</ds:DigestValue></xades:CertDigest><xades:IssuerSerial><ds:X509IssuerName>CN=AUTORIDAD DE CERTIFICACION SUBCA-2 SECURITY DATA,OU=ENTIDAD DE CERTIFICACION DE INFORMACION,O=SECURITY DATA S.A. 2,C=EC</ds:X509IssuerName><ds:X509SerialNumber>2613890157087581637</ds:X509SerialNumber></xades:IssuerSerial></xades:Cert></xades:SigningCertificate></xades:SignedSignatureProperties><xades:SignedDataObjectProperties><xades:DataObjectFormat ObjectReference="#xmldsig-fd05e2da-182e-7aa6-69dc-a21eb917c14d-ref0"><xades:Description>FIRMA DIGITAL SRI</xades:Description><xades:MimeType>text/xml</xades:MimeType><xades:Encoding>UTF-8</xades:Encoding></xades:DataObjectFormat></xades:SignedDataObjectProperties></xades:SignedProperties></xades:QualifyingProperties></ds:Object></ds:Signature></factura>

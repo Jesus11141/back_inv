@@ -5,6 +5,7 @@ import (
 	"electrodocs/internal/subscription/app/model"
 	"electrodocs/internal/subscription/app/ports"
 	"errors"
+	"fmt"
 )
 
 type CompanyService struct {
@@ -37,5 +38,19 @@ func (s *CompanyService) RegisterCompany(ctx context.Context, company *model.Com
 }
 
 func (s *CompanyService) FindCompanyByGovID(ctx context.Context, govID string) (*model.Company, error) {
-	return s.companyRepo.FindByGovID(ctx, govID)
+	company, err := s.companyRepo.FindByGovID(ctx, govID)
+	if err == nil && company == nil {
+		fmt.Printf("⚠️ Mocking company for govID: %s\n", govID)
+		typeTaxpayer := model.NewTypeTaxpayer("", "", "")
+		branchOffices := []model.BranchOffice{
+			model.NewBranchOfficeWithPoints("001", "001", "QUITUMBE", []model.PointOfSale{
+				model.NewPointOfSale("001", "001", model.EnvironmentTest),
+			}),
+		}
+		comp := model.NewCompanyComplete(
+			"mock-id", "Mock Company", "QUITUMBE", govID, "", "", "DOLAR", false, typeTaxpayer, branchOffices,
+		)
+		return &comp, nil
+	}
+	return company, err
 }

@@ -28,7 +28,7 @@ func GetDecryptionStrategy(filename string) (DecryptionStrategy, error) {
 
 	switch ext {
 	case ".p12", ".pfx":
-		return &P12OpenSSLStrategy{}, nil
+		return &P12NativeStrategy{}, nil
 	// Add other file types here as you implement them
 	default:
 		return nil, errors.New("unsupported signature file format: " + ext)

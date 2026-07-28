@@ -243,6 +243,14 @@ func (h *InvoiceHandler) GenerateInvoice(w http.ResponseWriter, r *http.Request)
 }
 
 func (h *InvoiceHandler) buildInvoiceFromRequest(company *company_model.Company, requestDTO *GenerateInvoiceRequestDTO) (*model.Invoice, error) {
+	// Overwrite company name and address from request if provided
+	if requestDTO.PointOfSale.CompanyName != "" {
+		company.SetName(requestDTO.PointOfSale.CompanyName)
+	}
+	if requestDTO.PointOfSale.CompanyAddress != "" {
+		company.SetAddress(requestDTO.PointOfSale.CompanyAddress)
+	}
+
 	// Get branch office
 	branchOffice, err := h.getBranchOffice(company, requestDTO.PointOfSale.BranchOfficeID)
 	if err != nil {

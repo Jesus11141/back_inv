@@ -44,6 +44,12 @@ func (a *AzureBlobStorage) Store(
 	documentBytes []byte,
 ) (string, error) {
 	normalizedPath := filepath.ToSlash(path)
+	
+	// Check if using local storage
+	if os.Getenv("USE_LOCAL_STORAGE") == "true" {
+		return a.storeLocally(normalizedPath, documentBytes)
+	}
+
 	containerName := os.Getenv("AZURE_STORAGE_CONTAINER")
 	if containerName == "" {
 		containerName = "myfacturas1"
@@ -76,6 +82,27 @@ func (a *AzureBlobStorage) Store(
 
 	fmt.Printf("[INVOICE] SUCCESS: Document uploaded to %s/%s\n", containerName, normalizedPath)
 	return normalizedPath, nil
+}
+
+func (a *AzureBlobStorage) storeLocally(path string, data []byte) (string, error) {
+	basePath := os.Getenv("LOCAL_STORAGE_PATH")
+	if basePath == "" {
+		basePath = "./storage"
+	}
+	
+	fullPath := filepath.Join(basePath, path)
+	dir := filepath.Dir(fullPath)
+	
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		return "", fmt.Errorf("failed to create directory: %w", err)
+	}
+	
+	if err := os.WriteFile(fullPath, data, 0644); err != nil {
+		return "", fmt.Errorf("failed to write file: %w", err)
+	}
+	
+	fmt.Printf("[INVOICE] SUCCESS: Document saved locally to %s\n", fullPath)
+	return path, nil
 }
 
 func (a *AzureBlobStorage) ensureContainerExists(ctx context.Context, containerName string) error {

@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore"
 	"github.com/Azure/azure-sdk-for-go/sdk/storage/azblob"
@@ -41,11 +42,29 @@ func NewBlobStorageSignedDocumentsRepositoryFromEnv() (ports.SignedDocumentsRepo
 }
 
 func (r *BlobStorageSignedDocumentsRepository) Store(ctx context.Context, signedFile model.SignedFile, data []byte) error {
+	blobName := signedFile.GetLocation().GetURL()
+	
+	if os.Getenv("USE_LOCAL_STORAGE") == "true" {
+		basePath := os.Getenv("LOCAL_STORAGE_PATH")
+		if basePath == "" {
+			basePath = "./storage"
+		}
+		fullPath := filepath.Join(basePath, blobName)
+		dir := filepath.Dir(fullPath)
+		if err := os.MkdirAll(dir, 0755); err != nil {
+			return fmt.Errorf("failed to create directory: %w", err)
+		}
+		if err := os.WriteFile(fullPath, data, 0644); err != nil {
+			return fmt.Errorf("failed to write file: %w", err)
+		}
+		fmt.Printf("Saved signed file locally: %s\n", fullPath)
+		return nil
+	}
+
 	containerName := os.Getenv("AZURE_STORAGE_CONTAINER")
 	if containerName == "" {
 		containerName = "myfacturas1"
 	}
-	blobName := signedFile.GetLocation().GetURL()
 	
 	// Remove container name from path if it's included
 	if len(blobName) > len(containerName) && blobName[:len(containerName)+1] == containerName+"/" {

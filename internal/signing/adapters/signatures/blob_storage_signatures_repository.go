@@ -8,6 +8,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/http"
+	"os"
+	"path/filepath"
 
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore"
 )
@@ -39,9 +42,29 @@ func NewBlobStorageSignaturesRepositoryFromEnv() (ports.SignaturesRepository, er
 }
 
 func (r *BlobStorageSignaturesRepository) Get(ctx context.Context, signature model.SignatureLocation) ([]byte, error) {
-	containerName := "signature"
-
 	blobName := signature.Path()
+
+	if len(blobName) > 4 && blobName[:4] == "http" {
+		fmt.Printf("Fetching signature from URL: %s\n", blobName)
+		resp, err := http.Get(blobName)
+		if err != nil {
+			return nil, fmt.Errorf("failed to download signature from URL: %w", err)
+		}
+		defer resp.Body.Close()
+		return io.ReadAll(resp.Body)
+	}
+
+	if os.Getenv("USE_LOCAL_STORAGE") == "true" {
+		basePath := os.Getenv("LOCAL_STORAGE_PATH")
+		if basePath == "" {
+			basePath = "./storage"
+		}
+		fullPath := filepath.Join(basePath, "signature", blobName)
+		fmt.Printf("Fetching signature from local storage: %s\n", fullPath)
+		return os.ReadFile(fullPath)
+	}
+
+	containerName := "signature"
 	fmt.Println("Attempting to fetch signature from container:", containerName, "blob:", blobName)
 
 	// Print connection string details (without sensitive info)
