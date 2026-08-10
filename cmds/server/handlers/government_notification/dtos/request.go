@@ -30,4 +30,5 @@ type GovernmentNotificationRequestDTO struct {
 	BranchOffice         string                    `json:"branch_office"`
 	PointOfSale          string                    `json:"point_of_sale"`
 	ComprobantCode       string                    `json:"comprobant_code"`
+	Metadata             map[string]string         `json:"metadata"`
 }

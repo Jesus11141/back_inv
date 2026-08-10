@@ -1,6 +1,7 @@
 package invoice
 
 import (
+	"bytes"
 	"context"
 	"database/sql"
 	"electrodocs/internal/invoice_builder/adapters"
@@ -12,6 +13,7 @@ import (
 	company_ports "electrodocs/internal/subscription/app/ports"
 	company_service "electrodocs/internal/subscription/app/service"
 	"encoding/json"
+	"io"
 	"fmt"
 	"log"
 	"net/http"
@@ -75,13 +77,24 @@ func (h *InvoiceHandler) GenerateInvoice(w http.ResponseWriter, r *http.Request)
 	log.Printf("✅ InvoiceHandler.GenerateInvoice called - Method: %s, Path: %s", r.Method, r.URL.Path)
 	ctx := r.Context()
 
+	bodyBytes, err := io.ReadAll(r.Body)
+	if err != nil {
+		log.Printf("❌ Error reading body: %v", err)
+		h.sendErrorResponse(w, "Invalid body", http.StatusBadRequest)
+		return
+	}
+	log.Printf("RAW JSON REQUEST: %s", string(bodyBytes))
+
+	// Re-assign body so decoder can use it
+	r.Body = io.NopCloser(bytes.NewBuffer(bodyBytes))
+
 	var requestDTO GenerateInvoiceRequestDTO
 	if err := json.NewDecoder(r.Body).Decode(&requestDTO); err != nil {
 		log.Printf("❌ Error decoding JSON: %v", err)
 		h.sendErrorResponse(w, "Invalid JSON format: "+err.Error(), http.StatusBadRequest)
 		return
 	}
-	log.Printf("✅ Request decoded successfully: CompanyID=%s", requestDTO.PointOfSale.CompanyID)
+	log.Printf("✅ Request decoded successfully: CompanyID=%s, Sequential=%d", requestDTO.PointOfSale.CompanyID, requestDTO.PointOfSale.Sequential)
 
 	companyService := company_service.NewCompanyService(
 		h.companyRepo,
@@ -192,11 +205,10 @@ func (h *InvoiceHandler) GenerateInvoice(w http.ResponseWriter, r *http.Request)
 		builder = adapters.NewXMLInvoiceBuilder()
 	}
 
-	companyRepo := company_adapters.NewMongoCompanyRepository()
 	invoiceService := service.NewInvoiceService(
 		azureBlobStorage,
 		builder,
-		companyRepo,
+		h.companyRepo,
 	)
 
 	// Generate client-organized file path
@@ -220,10 +232,10 @@ func (h *InvoiceHandler) GenerateInvoice(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	// Guardar registro de factura en BD
-	if h.db != nil {
-		h.saveFacturaRecord(ctx, company.GetID(), &requestDTO, storageURL)
-	}
+	// Guardar registro de factura en BD (Desactivado porque Django ya lo hace)
+	// if h.db != nil {
+	// 	h.saveFacturaRecord(ctx, company.GetID(), &requestDTO, storageURL)
+	// }
 
 	response := GenerateInvoiceResponse{
 		Success: true,
@@ -269,6 +281,9 @@ func (h *InvoiceHandler) buildInvoiceFromRequest(company *company_model.Company,
 		branchOffice,
 		pointOfSale,
 	)
+	if requestDTO.PointOfSale.Sequential > 0 {
+		pointOfSaleInfo.SetExplicitSequential(requestDTO.PointOfSale.Sequential)
+	}
 
 	// Build ClientInfo
 	fullName := requestDTO.Client.Name

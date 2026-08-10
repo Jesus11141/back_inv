@@ -29,6 +29,7 @@ import (
 	ventasService "electrodocs/internal/ventas/service"
 	ventasHandlers "electrodocs/internal/ventas/handlers"
 	subscription_adapters "electrodocs/internal/subscription/adapters"
+	subscription_service "electrodocs/internal/subscription/app/service"
 	inventarioHandlers "electrodocs/internal/inventario/handlers"
 	reportesHandlers "electrodocs/internal/reportes/handlers"
 )
@@ -91,8 +92,10 @@ func main() {
 	// HTTP HANDLERS - Legacy modules
 	// ============================================
 	companyRepo := subscription_adapters.NewPostgresCompanyRepository(db)
+	emailSvc := subscription_adapters.NewInMemoryEmailAdapter()
+	companySvc := subscription_service.NewCompanyService(companyRepo, emailSvc)
 	signingHandler := signing_handler.NewSigningHandler()
-	subscriptionHandler := subscription_handler.NewSubscriptionHandler()
+	subscriptionHandler := subscription_handler.NewSubscriptionHandler(companySvc)
 	invoiceHandler := invoice_handler.NewInvoiceHandlerWithDB(db)
 	clientNotificationHandler := client_notification_handler.NewClientNotificationHandler()
 	notificationHandler := governmentnotification.NewGovernmentHandlerWithDB(companyRepo, db)
@@ -125,6 +128,7 @@ func main() {
 
 	// Auth routes
 	mux.HandleFunc("/api/auth/login", postOnly(loginHandler.Login))
+	mux.HandleFunc("/api/companies/sync", postOnly(subscriptionHandler.CreateSubscription))
 	mux.Handle("/api/users", middleware.AuthMiddleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodGet {
 			userHandler.GetUsers(w, r)

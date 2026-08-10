@@ -5,25 +5,6 @@
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 -- ============================================
--- USUARIOS Y AUTENTICACIÓN
--- ============================================
-
-CREATE TABLE IF NOT EXISTS users (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    company_id UUID REFERENCES companies(id) ON DELETE CASCADE,
-    email VARCHAR(255) UNIQUE NOT NULL,
-    password VARCHAR(255) NOT NULL,
-    nombre VARCHAR(255) NOT NULL,
-    rol VARCHAR(50) DEFAULT 'cajero',
-    active BOOLEAN DEFAULT true,
-    created_at TIMESTAMP DEFAULT NOW(),
-    updated_at TIMESTAMP DEFAULT NOW()
-);
-
-CREATE INDEX idx_users_email ON users(email);
-CREATE INDEX idx_users_company ON users(company_id);
-
--- ============================================
 -- EMPRESAS Y SUCURSALES
 -- ============================================
 
@@ -46,6 +27,41 @@ CREATE TABLE IF NOT EXISTS branch_offices (
     created_at TIMESTAMP DEFAULT NOW(),
     UNIQUE(company_id, codigo)
 );
+
+CREATE TABLE IF NOT EXISTS cash_registers (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    branch_office_id UUID REFERENCES branch_offices(id) ON DELETE CASCADE,
+    unique_number VARCHAR(3) NOT NULL,
+    nombre VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT NOW(),
+    UNIQUE(branch_office_id, unique_number)
+);
+
+CREATE TABLE IF NOT EXISTS comprobant_types (
+    cash_register_id UUID REFERENCES cash_registers(id) ON DELETE CASCADE,
+    code VARCHAR(10) NOT NULL,
+    sequential INTEGER DEFAULT 0,
+    UNIQUE(cash_register_id, code)
+);
+
+-- ============================================
+-- USUARIOS Y AUTENTICACIÓN
+-- ============================================
+
+CREATE TABLE IF NOT EXISTS users (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    company_id UUID REFERENCES companies(id) ON DELETE CASCADE,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    nombre VARCHAR(255) NOT NULL,
+    rol VARCHAR(50) DEFAULT 'cajero',
+    active BOOLEAN DEFAULT true,
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE INDEX idx_users_email ON users(email);
+CREATE INDEX idx_users_company ON users(company_id);
 
 -- ============================================
 -- MÓDULO: CLIENTES

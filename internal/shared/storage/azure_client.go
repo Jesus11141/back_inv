@@ -39,6 +39,10 @@ func NewAzureBlobClient(server interface{}) (*AzureBlobClient, error) {
 }
 
 func NewAzureBlobClientFromEnv() (*AzureBlobClient, error) {
+	if os.Getenv("USE_LOCAL_STORAGE") == "true" {
+		return &AzureBlobClient{}, nil
+	}
+
 	account := os.Getenv("AZURE_STORAGE_ACCOUNT")
 	key := os.Getenv("AZURE_STORAGE_KEY")
 	

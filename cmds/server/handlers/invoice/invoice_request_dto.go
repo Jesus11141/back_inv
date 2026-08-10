@@ -36,6 +36,7 @@ type PointOfSaleInfoDTO struct {
 	CompanyAddress string `json:"company_address"`
 	BranchOfficeID string `json:"branch_office_id" validate:"required"` // identificador del restaurante - NOT NULL
 	PointOfSaleID  string `json:"point_of_sale_id" validate:"required"` // identificador de caja - NOT NULL
+	Sequential     int    `json:"sequential,omitempty"`                 // secuencial explícito enviado por el ERP
 }
 
 // ClientInfoDTO represents the billing client information
@@ -249,6 +250,9 @@ func (dto GenerateInvoiceRequestDTO) toInvoiceModel(company *subscription_model.
 		branchOffice,
 		pointOfSaleObj,
 	)
+	if dto.PointOfSale.Sequential > 0 {
+		pointOfSale.SetExplicitSequential(dto.PointOfSale.Sequential)
+	}
 
 	// Convert created_at string to time.Time
 	createdAt, err := time.Parse("2006-01-02 15:04:05", dto.Details.CreatedAt)

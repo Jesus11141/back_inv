@@ -18,7 +18,7 @@ func NewPostgresCompanyRepository(db *sql.DB) ports.CompanyRepository {
 
 func (r *PostgresCompanyRepository) FindByGovID(ctx context.Context, govID string) (*model.Company, error) {
 	query := `
-		SELECT id, razon_social, ruc, COALESCE(direccion, '')
+		SELECT id, razon_social, ruc, COALESCE(nombre_comercial, '')
 		FROM companies 
 		WHERE id::text = $1 OR ruc = $1
 	`
@@ -85,7 +85,7 @@ func (r *PostgresCompanyRepository) getBranchOffices(ctx context.Context, compan
 }
 
 func (r *PostgresCompanyRepository) getPointsOfSale(ctx context.Context, branchOfficeID string) ([]model.PointOfSale, error) {
-	query := `SELECT id, name_pos, unique_number, COALESCE(environment, 'PRUEBAS') FROM cash_registers WHERE branch_office_id = $1`
+	query := `SELECT id, nombre, unique_number, '1' as environment FROM cash_registers WHERE branch_office_id = $1`
 	
 	rows, err := r.db.QueryContext(ctx, query, branchOfficeID)
 	if err != nil {
@@ -101,7 +101,13 @@ func (r *PostgresCompanyRepository) getPointsOfSale(ctx context.Context, branchO
 		if err := rows.Scan(&id, &namePOS, &uniqueNumber, &environment); err != nil {
 			continue
 		}
-		pos := model.NewPointOfSale(namePOS, uniqueNumber, model.Environment(environment))
+		
+		var env model.Environment = model.EnvironmentTest
+		if environment == "2" || environment == "PRODUCCION" {
+			env = model.EnvironmentProduction
+		}
+		
+		pos := model.NewPointOfSale(namePOS, uniqueNumber, env)
 		
 		// Obtener tipos de comprobante
 		comprobantTypes, _ := r.getComprobantTypes(ctx, id)
@@ -145,7 +151,62 @@ func (r *PostgresCompanyRepository) getComprobantTypes(ctx context.Context, cash
 }
 
 func (r *PostgresCompanyRepository) Save(ctx context.Context, company *model.Company) error {
-	return nil // TODO: Implementar si es necesario
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	// 1. Insertar Company
+	var companyID string
+	query := `INSERT INTO companies (ruc, razon_social, nombre_comercial, activo) 
+	          VALUES ($1, $2, $3, $4) ON CONFLICT (ruc) DO UPDATE SET razon_social = EXCLUDED.razon_social RETURNING id`
+	err = tx.QueryRowContext(ctx, query, 
+		company.GetGovIDNumber(), 
+		company.GetCompanyName(), 
+		company.GetCompanyName(), 
+		true,
+	).Scan(&companyID)
+	if err != nil {
+		return err
+	}
+
+	// 2. Insertar Branch Office 001
+	var branchID string
+	queryBranch := `INSERT INTO branch_offices (company_id, codigo, nombre, direccion) 
+	                VALUES ($1, $2, $3, $4) ON CONFLICT (company_id, codigo) DO UPDATE SET nombre = EXCLUDED.nombre RETURNING id`
+	err = tx.QueryRowContext(ctx, queryBranch, 
+		companyID, 
+		"001", 
+		"Matriz", 
+		company.GetAddress(),
+	).Scan(&branchID)
+	if err != nil {
+		return err
+	}
+
+	// 3. Insertar Cash Register 001
+	var cashRegisterID string
+	queryCaja := `INSERT INTO cash_registers (branch_office_id, unique_number, nombre) 
+	              VALUES ($1, $2, $3) ON CONFLICT (branch_office_id, unique_number) DO UPDATE SET nombre = EXCLUDED.nombre RETURNING id`
+	err = tx.QueryRowContext(ctx, queryCaja, 
+		branchID, 
+		"001", 
+		"Caja Principal",
+	).Scan(&cashRegisterID)
+	if err != nil {
+		return err
+	}
+
+	// 4. Insertar Comprobant Types (Factura=01, NotaCredito=04)
+	queryComprobant := `INSERT INTO comprobant_types (cash_register_id, code, sequential) 
+	                    VALUES ($1, $2, $3) ON CONFLICT (cash_register_id, code) DO NOTHING`
+	_, err = tx.ExecContext(ctx, queryComprobant, cashRegisterID, "01", 0)
+	if err != nil { return err }
+	_, err = tx.ExecContext(ctx, queryComprobant, cashRegisterID, "04", 0)
+	if err != nil { return err }
+
+	return tx.Commit()
 }
 
 func (r *PostgresCompanyRepository) ExistsByGovID(ctx context.Context, govID string) (bool, error) {

@@ -53,8 +53,9 @@ func (b *XMLInvoiceBuilder) convertToXMLStructure(invoice *model.Invoice) (inter
 	totals := invoice.GetTotals()
 	payments := invoice.GetPayments()
 
-	sequential := pointOfSale.GetPointOfSale().GetComprobantTypeByCode("01").GetSequential()
-	fmt.Printf("[XML_BUILDER] Sequential from DB: %d\n", sequential)
+	sequential := pointOfSale.GetSequential()
+	fmt.Printf("[XML_BUILDER] Final sequential to use: %d\n", sequential)
+
 	sequentialStr := fmt.Sprintf("%09d", sequential)
 
 	environment := pointOfSale.GetPointOfSale().GetEnvironment()
@@ -223,7 +224,7 @@ func (b *XMLInvoiceBuilder) generateAccessKey(invoice *model.Invoice) string {
 	
 	branchOfficeUniqueNumber := pointOfSaleInfo.GetBranchOffice().GetUniqueNumber()
 	posUniqueNumber := pointOfSaleInfo.GetPointOfSale().GetUniqueNumber()
-	sequential := pointOfSaleInfo.GetPointOfSale().GetComprobantTypeByCode("01").GetSequential()
+	sequential := pointOfSaleInfo.GetSequential()
 	sequentialStr := strconv.Itoa(sequential)
 
 	// Usar fecha local en lugar de UTC

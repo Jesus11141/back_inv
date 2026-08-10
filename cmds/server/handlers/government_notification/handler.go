@@ -1,6 +1,7 @@
 package governmentnotification
 
 import (
+	"bytes"
 	"context"
 	"database/sql"
 	"electrodocs/cmds/server/handlers/global_dtos"
@@ -162,6 +163,10 @@ func (h *Handler) HandleGovernmentNotification(w http.ResponseWriter, r *http.Re
 					}
 				}
 			}
+			
+			// Notificar webhook de error
+			h.notifyDjangoWebhook(requestDTO.Metadata, "RECHAZADA", err.Error(), "")
+			
 		} else if success {
 			fmt.Printf("[BACKGROUND] Proceso SRI completado exitosamente\n")
 			
@@ -191,6 +196,9 @@ func (h *Handler) HandleGovernmentNotification(w http.ResponseWriter, r *http.Re
 			// Notificar automáticamente al cliente
 			clientID := extractClientIDFromPath(requestDTO.SignedFile.URL)
 			h.notifyClientAutomatically(clientID, authorizedFilename)
+			
+			// Notificar webhook de exito
+			h.notifyDjangoWebhook(requestDTO.Metadata, "AUTORIZADA", "Autorizado exitosamente", authorizedFilename)
 		}
 	}()
 }
@@ -280,6 +288,7 @@ func (h *Handler) updateFacturaEstado(ctx context.Context, archivoXML, estado, a
 	query := `
 		UPDATE facturas 
 		SET estado = $1, 
+		    sri_estado = 'AUTORIZADA',
 		    archivo_xml = $2,
 		    fecha_autorizacion = NOW()
 		WHERE archivo_xml LIKE '%' || $3 || '%'
@@ -295,4 +304,45 @@ func (h *Handler) updateFacturaEstado(ctx context.Context, archivoXML, estado, a
 	} else {
 		fmt.Printf("[BACKGROUND] Estado de factura actualizado a: %s\n", estado)
 	}
+}
+
+func (h *Handler) notifyDjangoWebhook(metadata map[string]string, status string, message string, authorizedFile string) {
+	if metadata == nil {
+		fmt.Printf("[BACKGROUND] Webhook no enviado: sin metadata\n")
+		return
+	}
+	tenantID := metadata["tenant_id"]
+	invoiceID := metadata["invoice_id"]
+	if tenantID == "" || invoiceID == "" {
+		fmt.Printf("[BACKGROUND] Webhook no enviado: faltan campos en metadata\n")
+		return
+	}
+
+	erpURL := os.Getenv("ERP_BACKEND_URL")
+	if erpURL == "" {
+		erpURL = "http://localhost:8000"
+	}
+
+	url := fmt.Sprintf("%s/api/facturacion/webhook/sri/", erpURL)
+	payload := map[string]interface{}{
+		"tenant_id":       tenantID,
+		"invoice_id":      invoiceID,
+		"status":          status,
+		"message":         message,
+		"authorized_file": authorizedFile,
+	}
+	body, _ := json.Marshal(payload)
+
+	req, _ := http.NewRequest("POST", url, bytes.NewBuffer(body))
+	req.Header.Set("Content-Type", "application/json")
+	
+	client := &http.Client{Timeout: 10 * time.Second}
+	resp, err := client.Do(req)
+	if err != nil {
+		fmt.Printf("[BACKGROUND] Error calling Django webhook: %v\n", err)
+		return
+	}
+	defer resp.Body.Close()
+	
+	fmt.Printf("[BACKGROUND] Django webhook notificado exitosamente para invoice_id=%s, Status: %d\n", invoiceID, resp.StatusCode)
 }

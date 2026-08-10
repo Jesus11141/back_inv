@@ -277,9 +277,23 @@ func (api *SRIGovernmentAPI) CheckDocumentStatus(docuID string) (ports.CheckDocu
 			fmt.Errorf("document not authorized: %s", autorizacion.Estado)
 	}
 
+	// Construir el XML oficial de autorización según la norma del SRI
+	autorizacionXML := fmt.Sprintf(`<?xml version="1.0" encoding="UTF-8"?>
+<autorizacion>
+  <estado>%s</estado>
+  <numeroAutorizacion>%s</numeroAutorizacion>
+  <fechaAutorizacion class="fechaAutorizacion">%s</fechaAutorizacion>
+  <comprobante><![CDATA[%s]]></comprobante>
+  <mensajes/>
+</autorizacion>`, 
+		autorizacion.Estado, 
+		autorizacion.NumeroAutorizacion, 
+		autorizacion.FechaAutorizacion, 
+		autorizacion.Comprobante)
+
 	// Success response
 	fmt.Println("Building success response")
-	successResponse := api.buildSuccessResponse(autorizacion.Comprobante, messages)
+	successResponse := api.buildSuccessResponse(autorizacionXML, messages)
 	fmt.Printf("Success response: %+v\n", successResponse)
 
 	return successResponse, nil

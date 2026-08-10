@@ -28,6 +28,10 @@ func NewAzureBlobStorage(server model.ServerCredentials) (*AzureBlobStorage, err
 }
 
 func NewAzureBlobStorageFromEnv() (*AzureBlobStorage, error) {
+	if os.Getenv("USE_LOCAL_STORAGE") == "true" {
+		return &AzureBlobStorage{}, nil
+	}
+
 	azureClient, err := storage.NewAzureBlobClientFromEnv()
 	if err != nil {
 		return nil, fmt.Errorf("failed to create Azure client: %w", err)

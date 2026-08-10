@@ -6,9 +6,10 @@ import (
 
 // PointOfSaleInfo contains information about the physical location and user who made the sale.
 type PointOfSaleInfo struct {
-	company      *model.Company
-	branchOffice *model.BranchOffice
-	pointOfSale  *model.PointOfSale
+	company            *model.Company
+	branchOffice       *model.BranchOffice
+	pointOfSale        *model.PointOfSale
+	explicitSequential int
 }
 
 func NewPointOfSaleInfo(
@@ -21,6 +22,17 @@ func NewPointOfSaleInfo(
 		branchOffice: branchOffice,
 		pointOfSale:  pointOfSale,
 	}
+}
+
+func (p *PointOfSaleInfo) GetSequential() int {
+	if p.explicitSequential > 0 {
+		return p.explicitSequential
+	}
+	return p.pointOfSale.GetComprobantTypeByCode("01").GetSequential()
+}
+
+func (p *PointOfSaleInfo) SetExplicitSequential(seq int) {
+	p.explicitSequential = seq
 }
 
 func (p *PointOfSaleInfo) GetCompany() *model.Company {

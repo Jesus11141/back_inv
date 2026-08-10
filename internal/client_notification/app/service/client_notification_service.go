@@ -178,6 +178,20 @@ func (s *ClientNotificationService) convertXMLToPDF(xmlContent []byte, originalF
 	pdf.SetFont("Arial", "", 7)
 	pdf.Cell(80, 5, "Autorizacion SRI")
 	
+	// Extract additional data if present
+	direccion := ""
+	telefono := ""
+	email := ""
+	for _, campo := range factura.InfoAdicional.CampoAdicional {
+		if campo.Nombre == "Direccion" {
+			direccion = campo.Texto
+		} else if campo.Nombre == "Telefono" {
+			telefono = campo.Texto
+		} else if campo.Nombre == "Email" {
+			email = campo.Texto
+		}
+	}
+
 	// RECUADRO CLIENTE (más alto para más datos)
 	pdf.Rect(10, 80, 185, 35, "D")
 	pdf.SetXY(12, 82)
@@ -189,11 +203,11 @@ func (s *ClientNotificationService) convertXMLToPDF(xmlContent []byte, originalF
 	pdf.SetXY(110, 88)
 	pdf.Cell(80, 5, "Identificacion: "+factura.InfoFactura.IdentificacionComprador)
 	pdf.SetXY(12, 93)
-	pdf.Cell(180, 5, "Direccion: "+factura.InfoFactura.DireccionComprador)
+	pdf.Cell(180, 5, "Direccion: "+direccion)
 	pdf.SetXY(12, 98)
-	pdf.Cell(90, 5, "Telefono: "+factura.InfoFactura.TelefonoComprador)
+	pdf.Cell(90, 5, "Telefono: "+telefono)
 	pdf.SetXY(110, 98)
-	pdf.Cell(80, 5, "Email: "+factura.InfoFactura.EmailComprador)
+	pdf.Cell(80, 5, "Email: "+email)
 	
 	// TABLA DE PRODUCTOS (ajustar posición)
 	pdf.SetXY(10, 120)

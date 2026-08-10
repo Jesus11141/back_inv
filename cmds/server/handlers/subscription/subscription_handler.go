@@ -2,7 +2,6 @@ package subscription
 
 import (
 	"electrodocs/cmds/server/handlers/global_dtos"
-	"electrodocs/internal/subscription/adapters"
 	"electrodocs/internal/subscription/app/service"
 	"encoding/json"
 	"net/http"
@@ -23,11 +22,15 @@ type CompanyResponseData struct {
 }
 
 // SubscriptionHandler handles HTTP requests for subscriptions.
-type SubscriptionHandler struct{}
+type SubscriptionHandler struct{
+	companyService *service.CompanyService
+}
 
 // NewSubscriptionHandler creates a new SubscriptionHandler.
-func NewSubscriptionHandler() *SubscriptionHandler {
-	return &SubscriptionHandler{}
+func NewSubscriptionHandler(companyService *service.CompanyService) *SubscriptionHandler {
+	return &SubscriptionHandler{
+		companyService: companyService,
+	}
 }
 
 // CreateSubscription handles the creation of a new company subscription.
@@ -51,15 +54,7 @@ func (h *SubscriptionHandler) CreateSubscription(w http.ResponseWriter, r *http.
 
 	company := companyDTO.ToModel()
 
-	mongoCompanyRepository := adapters.NewMongoCompanyRepository()
-	emailService := adapters.NewInMemoryEmailAdapter()
-
-	companyService := service.NewCompanyService(
-		mongoCompanyRepository,
-		emailService,
-	)
-
-	if err := companyService.RegisterCompany(r.Context(), &company); err != nil {
+	if err := h.companyService.RegisterCompany(r.Context(), &company); err != nil {
 		response := CompanyCreationResponse{
 			BaseResponse: global_dtos.NewErrorResponse(
 				"Failed to register company",

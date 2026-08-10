@@ -48,3 +48,5 @@ main
 
 venv/
 tmp/
+storage/
+.env.dev
