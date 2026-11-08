@@ -324,9 +324,15 @@ func (h *Handler) notifyDjangoWebhook(metadata map[string]string, status string,
 	}
 
 	url := fmt.Sprintf("%s/api/facturacion/webhook/sri/", erpURL)
+	docType := metadata["doc_type"]
+	if docType == "" {
+		docType = "invoice"
+	}
+
 	payload := map[string]interface{}{
 		"tenant_id":       tenantID,
 		"invoice_id":      invoiceID,
+		"doc_type":        docType,
 		"status":          status,
 		"message":         message,
 		"authorized_file": authorizedFile,
